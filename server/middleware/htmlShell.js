@@ -78,8 +78,14 @@ const SHELL_HTML = `
 
 // Attached after the app container exists in the DOM: hide the static shell
 // the moment the app mounts its first children.
+// The shell is hidden two animation frames after the app mounts, not in the
+// same task: on very fast loads the app can mount before the browser's first
+// paint, and hiding the shell then would blank the first frame and lose the
+// shell's largest-contentful-paint candidate. Waiting one painted frame makes
+// the first paint deterministic; the app content sits underneath the overlay
+// for those ~32ms.
 const SHELL_REMOVE_SCRIPT =
-  "<script>(function(){var a=document.getElementById('yapi'),s=document.getElementById('mf-shell');if(!a||!s)return;new MutationObserver(function(m,o){if(a.childNodes.length){s.style.display='none';o.disconnect();}}).observe(a,{childList:true});})();</script>";
+  "<script>(function(){var a=document.getElementById('yapi'),s=document.getElementById('mf-shell');if(!a||!s)return;new MutationObserver(function(m,o){if(a.childNodes.length){o.disconnect();requestAnimationFrame(function(){requestAnimationFrame(function(){s.style.display='none';});});}}).observe(a,{childList:true});})();</script>";
 
 function renderIndex() {
   const assets = readAssets();
