@@ -104,7 +104,7 @@ function renderIndex() {
 <title>YApi-高效、易用、功能强大的可视化接口管理平台</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/image/favicon.png">
 <style>${CRITICAL_CSS}</style>
-<link rel="preload" href="${css}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="stylesheet" href="${css}" media="print" onload="this.onload=null;this.media='all'">
 <noscript><link rel="stylesheet" href="${css}"></noscript>
 </head>
 <body>
