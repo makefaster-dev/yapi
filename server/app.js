@@ -53,6 +53,10 @@ app.use(async (ctx, next) => {
   await next();
 });
 
+if (indexFile === 'index.html') {
+  app.use(require('./middleware/htmlShell.js'));
+}
+
 app.use(async (ctx, next) => {
   if (ctx.path.indexOf('/prd') === 0) {
     ctx.set('Cache-Control', 'max-age=8640000000');
