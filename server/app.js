@@ -44,6 +44,16 @@ app.use(async (ctx, next) => {
 });
 
 app.use(async (ctx, next) => {
+  if (ctx.path === '/') {
+    // Short freshness window for the HTML document: repeat visits within the
+    // window skip the revalidation round trip, while deploys still propagate
+    // within a minute.
+    ctx.set('Cache-Control', 'max-age=60');
+  }
+  await next();
+});
+
+app.use(async (ctx, next) => {
   if (ctx.path.indexOf('/prd') === 0) {
     ctx.set('Cache-Control', 'max-age=8640000000');
     if (yapi.commons.fileExist(yapi.path.join(yapi.WEBROOT, 'static', ctx.path + '.gz'))) {
